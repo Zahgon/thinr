@@ -10,12 +10,10 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
-
 package de.mobilej.thinr.lint;
 
 import com.android.tools.lint.client.api.IssueRegistry;
 import com.android.tools.lint.detector.api.Issue;
-
 import java.util.Arrays;
 import java.util.List;
 
@@ -29,9 +27,6 @@ public class ThinrIssueRegistry extends IssueRegistry {
 
     @Override
     public List<Issue> getIssues() {
-        return Arrays.asList(
-                ThinrDetector.ISSUE
-        );
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

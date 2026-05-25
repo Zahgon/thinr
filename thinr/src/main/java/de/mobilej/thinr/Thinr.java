@@ -10,7 +10,6 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
-
 package de.mobilej.thinr;
 
 import android.annotation.SuppressLint;
@@ -22,7 +21,6 @@ import android.os.Looper;
 import android.support.annotation.MainThread;
 import android.support.annotation.NonNull;
 import android.util.Log;
-
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -48,25 +46,41 @@ import java.util.concurrent.LinkedBlockingQueue;
 public final class Thinr<T, P, I> implements ThinrBuilder<T, P, I>, ThinrFinalBuilder<T, P, I>, ThinrFinalBuilderWithoutOnCancel<T, P, I> {
 
     private static final Looper MAIN_LOOPER = Looper.getMainLooper();
+
     private static final Handler HANDLER = new Handler(MAIN_LOOPER);
+
     private static final String TAG = "Thinr";
-    private static final List<String> FUNCTION_CLASS_FIELD_WHITE_LIST = new ArrayList<>(Arrays.asList("$jacocoData", "instance", "$change", "serialVersionUID","$instance", "INSTANCE"));
+
+    private static final List<String> FUNCTION_CLASS_FIELD_WHITE_LIST = new ArrayList<>(Arrays.asList("$jacocoData", "instance", "$change", "serialVersionUID", "$instance", "INSTANCE"));
 
     private static HashMap<String, HashMap<String, Thinr>> componentIdToThinrInstances = new HashMap<>();
+
     private static Map<String, Object> activeComponentIdsToTargets = Collections.synchronizedMap(new HashMap<String, Object>());
+
     private static boolean runtimeChecksEnabled = true;
 
     private final Context appCtx;
+
     private Object currentValue;
+
     private String componentId;
+
     private String name;
+
     private boolean operationRunning;
+
     private boolean suspended;
+
     private boolean canceled;
+
     private Queue<ThinrFunction> functions = new LinkedBlockingQueue<>();
+
     private Runnable postedRunnable;
+
     private AsyncTask<Object, Void, Object> startedAsyncTask;
+
     private ThinrOnCancelFunctionOnMain cancelFunction;
+
     private Executor executor;
 
     private Thinr(Context appCtx) {
@@ -87,68 +101,54 @@ public final class Thinr<T, P, I> implements ThinrBuilder<T, P, I>, ThinrFinalBu
     @SuppressWarnings("unused")
     @MainThread
     public static <X, Z> ThinrBuilder<X, Z, Z> task(@NonNull Context context, @NonNull final String name, @NonNull final Class<X> targetType, @NonNull final Class<Z> paramAndReturnType) {
-        checkMainThread();
-
-        Thinr<X, Z, Z> thinr = new Thinr<>(context.getApplicationContext());
-        thinr.name = name;
-        return thinr;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @SuppressWarnings("unchecked")
     @MainThread
     public <R> ThinrBuilder<T, R, I> inBackground(final Class<R> returnType, final ThinrFunctionInBackground<R, ? super P> function) {
-        checkValidFunction(function);
-        functions.add(function);
-        return (Thinr<T, R, I>) this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @MainThread
     public <R> ThinrBuilder<T, R, I> inBackground(final ThinrFunctionInBackground<R, ? super P> function) {
-        return inBackground(null, function);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @SuppressWarnings("unchecked")
     @MainThread
     public <R> ThinrFinalBuilder<T, R, I> endsInBackground(final ThinrFinalFunctionInBackground<? super P> function) {
-        checkValidFunction(function);
-        functions.add(function);
-        return (Thinr<T, R, I>) this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @SuppressWarnings("unchecked")
     @MainThread
     public <R> ThinrBuilder<T, R, I> onMain(final Class<R> returnType, final ThinrFunctionOnMain<R, ? super T, ? super P> function) {
-        checkValidFunction(function);
-        functions.add(function);
-        return (Thinr<T, R, I>) this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @MainThread
     public <R> ThinrBuilder<T, R, I> onMain(final ThinrFunctionOnMain<R, ? super T, ? super P> function) {
-        return onMain(null, function);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @SuppressWarnings("unchecked")
     @MainThread
     public <R> ThinrFinalBuilder<T, R, I> endsOnMain(final ThinrFinalFunctionOnMain<? super T, ? super P> function) {
-        checkValidFunction(function);
-        functions.add(function);
-        return (Thinr<T, R, I>) this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @SuppressWarnings("unchecked")
     @MainThread
     public <R> ThinrFinalBuilderWithoutOnCancel<T, R, I> onCancel(final ThinrOnCancelFunctionOnMain<? super T, ? super P> function) {
-        checkValidFunction(function);
-        cancelFunction = function;
-        return (Thinr<T, R, I>) this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -160,11 +160,9 @@ public final class Thinr<T, P, I> implements ThinrBuilder<T, P, I>, ThinrFinalBu
         if (!Thinr.runtimeChecksEnabled) {
             return;
         }
-
         if (function == null) {
             throw new IllegalArgumentException("Don't pass NULL.");
         }
-
         Field[] functionFields = function.getClass().getDeclaredFields();
         if (functionFields.length > 0) {
             for (Field functionField : functionFields) {
@@ -178,52 +176,29 @@ public final class Thinr<T, P, I> implements ThinrBuilder<T, P, I>, ThinrFinalBu
     @Override
     @MainThread
     public boolean execute(final I param, final String componentId) {
-        return execute(param, componentId, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @MainThread
     public boolean execute(final I param, final String componentId, Executor executor) {
-        checkMainThread();
-
-        this.executor = executor;
-        this.componentId = componentId;
-        this.currentValue = param;
-        HashMap<String, Thinr> instancesForComponent = componentIdToThinrInstances.get(componentId);
-        if (instancesForComponent == null) {
-            instancesForComponent = new HashMap<>();
-            componentIdToThinrInstances.put(componentId, instancesForComponent);
-        }
-
-        if (instancesForComponent.get(this.name) != null) {
-            return false;
-        }
-
-        instancesForComponent.put(this.name, this);
-        next();
-
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @MainThread
     private void next() {
         checkMainThread();
-
         if (functions.size() > 0) {
             if (operationRunning) {
                 return;
             }
-
             if (canceled) {
                 if (cancelFunction != null) {
                     doNextOperationOnMain(cancelFunction);
                 }
-
                 return;
             }
-
             final ThinrFunction nextOperation = functions.peek();
-
             if (nextOperation instanceof ThinrInBackground) {
                 doNextOperationInBackground(nextOperation);
             } else {
@@ -244,53 +219,34 @@ public final class Thinr<T, P, I> implements ThinrBuilder<T, P, I>, ThinrFinalBu
         startedAsyncTask = new AsyncTask<Object, Void, Object>() {
 
             FlowControl flowControl = new FlowControl() {
+
                 @Override
                 public boolean isCancelled() {
-                    return isAsyncTaskCancelled();
+                    throw new UnsupportedOperationException("STUB: not implemented");
                 }
             };
 
             boolean isAsyncTaskCancelled() {
-                return isCancelled();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             protected final Object doInBackground(final Object... params) {
-                functions.poll();
-                Object res = null;
-                try {
-                    if (nextOperation instanceof ThinrFinalFunctionInBackground) {
-                        res = null;
-                        ((ThinrFinalFunctionInBackground) nextOperation).function(appCtx, currentValue, flowControl);
-                    } else {
-                        res = ((ThinrFunctionInBackground<Object, P>) nextOperation).function(appCtx, (P) currentValue, flowControl);
-                    }
-                } catch (Throwable e) {
-                    Log.w(TAG, "Exception from background operation", e);
-                }
-
-                return res;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             protected void onPostExecute(final Object p) {
-                currentValue = p;
-                operationRunning = false;
-                startedAsyncTask = null;
-                next();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             protected void onCancelled() {
-                operationRunning = false;
-                startedAsyncTask = null;
-                next();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
-
         };
-
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.HONEYCOMB) {
-            if(executor!=null){
+            if (executor != null) {
                 startedAsyncTask.executeOnExecutor(executor, currentValue);
             } else {
                 startedAsyncTask.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR, currentValue);
@@ -303,47 +259,15 @@ public final class Thinr<T, P, I> implements ThinrBuilder<T, P, I>, ThinrFinalBu
     @SuppressWarnings("unchecked")
     private void doNextOperationOnMain(final ThinrFunction nextOperation) {
         T target = (T) activeComponentIdsToTargets.get(componentId);
-
         if (target == null) {
             suspended = true;
             return;
         }
-
         postedRunnable = new Runnable() {
+
             @Override
             public void run() {
-                final T target = (T) activeComponentIdsToTargets.get(componentId);
-
-                if (target == null) {
-                    suspended = true;
-                    return;
-                }
-
-                operationRunning = true;
-                functions.poll();
-
-                try {
-                    if (nextOperation instanceof ThinrFinalFunctionOnMain) {
-                        ((ThinrFinalFunctionOnMain<T, Object>) nextOperation).function(target, currentValue);
-                        currentValue = null;
-                    } else {
-                        currentValue = ((ThinrFunctionOnMain<Object, T, Object>) nextOperation).function(target, currentValue);
-                    }
-                } catch (Throwable e) {
-                    Log.w(TAG, "Exception from operation on main thread", e);
-                    currentValue = null;
-                }
-
-                postedRunnable = null;
-                operationRunning = false;
-
-                if (!canceled) {
-                    next();
-                } else {
-                    if (cancelFunction == nextOperation) {
-                        componentIdToThinrInstances.get(componentId).remove(name);
-                    }
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         };
         HANDLER.post(postedRunnable);
@@ -352,13 +276,11 @@ public final class Thinr<T, P, I> implements ThinrBuilder<T, P, I>, ThinrFinalBu
     @MainThread
     private void cancel() {
         canceled = true;
-
         if (postedRunnable != null) {
             HANDLER.removeCallbacks(postedRunnable);
             postedRunnable = null;
             next();
         }
-
         if (startedAsyncTask != null) {
             if (!startedAsyncTask.isCancelled()) {
                 startedAsyncTask.cancel(true);
@@ -376,9 +298,7 @@ public final class Thinr<T, P, I> implements ThinrBuilder<T, P, I>, ThinrFinalBu
      */
     @MainThread
     public static void onPause(@NonNull final String componentId) {
-        checkMainThread();
-
-        activeComponentIdsToTargets.remove(componentId);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -392,19 +312,7 @@ public final class Thinr<T, P, I> implements ThinrBuilder<T, P, I>, ThinrFinalBu
      */
     @MainThread
     public static void onResume(@NonNull final String componentId, @NonNull final Object target) {
-        checkMainThread();
-
-        activeComponentIdsToTargets.put(componentId, target);
-
-        HashMap<String, Thinr> instances = componentIdToThinrInstances.get(componentId);
-        if (instances != null) {
-            for (Map.Entry<String, Thinr> entry : instances.entrySet()) {
-                if (entry.getValue().suspended) {
-                    entry.getValue().suspended = false;
-                    entry.getValue().next();
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -417,18 +325,7 @@ public final class Thinr<T, P, I> implements ThinrBuilder<T, P, I>, ThinrFinalBu
      */
     @MainThread
     public static void cancel(@NonNull final String jobId, @NonNull final String componentId) {
-        checkMainThread();
-
-        HashMap<String, Thinr> instances = componentIdToThinrInstances.get(componentId);
-        if (instances != null) {
-            Thinr instance = instances.get(jobId);
-            if (instance != null) {
-                instance.cancel();
-                if (instance.cancelFunction == null) {
-                    instances.remove(jobId);
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -441,16 +338,7 @@ public final class Thinr<T, P, I> implements ThinrBuilder<T, P, I>, ThinrFinalBu
      */
     @MainThread
     public static boolean isRunning(@NonNull final String jobId, @NonNull final String componentId) {
-        checkMainThread();
-
-        HashMap<String, Thinr> instances = componentIdToThinrInstances.get(componentId);
-        if (instances != null) {
-            Thinr instance = instances.get(jobId);
-            if (instance != null && !instance.canceled) {
-                return true;
-            }
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -460,7 +348,7 @@ public final class Thinr<T, P, I> implements ThinrBuilder<T, P, I>, ThinrFinalBu
      * @param runtimeChecksEnabled true or false
      */
     public static void setRuntimeChecksEnabled(boolean runtimeChecksEnabled) {
-        Thinr.runtimeChecksEnabled = runtimeChecksEnabled;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -469,14 +357,13 @@ public final class Thinr<T, P, I> implements ThinrBuilder<T, P, I>, ThinrFinalBu
      * @param methodName name of the method
      */
     public static void addMethodToWhiteList(String methodName) {
-        Thinr.FUNCTION_CLASS_FIELD_WHITE_LIST.add(methodName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static void checkMainThread() {
         if (MAIN_LOOPER.getThread() == Thread.currentThread()) {
             return;
         }
-
         throw new IllegalAccessError("Must be called on the Main thread.");
     }
 }

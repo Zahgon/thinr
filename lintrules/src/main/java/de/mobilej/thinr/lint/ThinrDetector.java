@@ -10,7 +10,6 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
-
 package de.mobilej.thinr.lint;
 
 import com.android.annotations.NonNull;
@@ -33,7 +32,6 @@ import com.intellij.psi.PsiModifier;
 import com.intellij.psi.PsiModifierList;
 import com.intellij.psi.PsiParameter;
 import com.intellij.psi.PsiReferenceExpression;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -42,68 +40,25 @@ import java.util.List;
  */
 public class ThinrDetector extends Detector implements Detector.JavaPsiScanner {
 
-    public static final Issue ISSUE = Issue.create(
-            "ThinrDontLeak",
-            "Lambda referencing the outer scope will create a leak",
-            "Lambdas used in Thinr are not allowed to access the outer scope.",
-            Category.CORRECTNESS,
-            6,
-            Severity.ERROR,
-            new Implementation(
-                    ThinrDetector.class,
-                    Scope.JAVA_FILE_SCOPE
-            )
-    );
+    public static final Issue ISSUE = Issue.create("ThinrDontLeak", "Lambda referencing the outer scope will create a leak", "Lambdas used in Thinr are not allowed to access the outer scope.", Category.CORRECTNESS, 6, Severity.ERROR, new Implementation(ThinrDetector.class, Scope.JAVA_FILE_SCOPE));
 
     @Override
     public List<Class<? extends PsiElement>> getApplicablePsiTypes() {
-        List<Class<? extends PsiElement>> res = new ArrayList<>();
-        res.add(PsiLambdaExpression.class);
-        return res;
-        //return Collections.singletonList(PsiLambdaExpression.class);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public JavaElementVisitor createPsiVisitor(@NonNull final JavaContext context) {
-        return new JavaElementVisitor() {
-            @Override
-            public void visitLambdaExpression(PsiLambdaExpression expression) {
-
-                if (!(expression.getParent() instanceof PsiExpressionList)) {
-                    return;
-                }
-
-                PsiExpressionList exprList = (PsiExpressionList) expression.getParent();
-                if (!(exprList.getParent() instanceof PsiMethodCallExpression)) {
-                    return;
-                }
-                PsiMethodCallExpression call = (PsiMethodCallExpression) exprList.getParent();
-
-                if (call.getType() == null) {
-                    return;
-                }
-
-                String callType = call.getType().getCanonicalText();
-
-                if (!callType.startsWith("de.mobilej.thinr.Thinr")) {
-                    return;
-                }
-
-                markLeakSuspects(expression, expression, context);
-            }
-        };
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void markLeakSuspects(PsiElement element, PsiElement lambdaBody, @NonNull final JavaContext context) {
         if (element instanceof PsiReferenceExpression) {
             PsiReferenceExpression ref = (PsiReferenceExpression) element;
-
             if (ref.getQualifierExpression() == null) {
-
                 PsiElement res = ref.resolve();
                 if (!(res instanceof PsiParameter)) {
                     if (!(res instanceof PsiClass)) {
-
                         boolean error = false;
                         if (res instanceof PsiLocalVariable) {
                             PsiLocalVariable lVar = (PsiLocalVariable) res;
@@ -111,7 +66,6 @@ public class ThinrDetector extends Detector implements Detector.JavaPsiScanner {
                                 error = true;
                             }
                         }
-
                         if (res instanceof PsiField) {
                             PsiField field = (PsiField) res;
                             final PsiModifierList modifierList = field.getModifierList();
@@ -121,7 +75,6 @@ public class ThinrDetector extends Detector implements Detector.JavaPsiScanner {
                                 error = true;
                             }
                         }
-
                         if (error) {
                             context.report(ISSUE, element, context.getNameLocation(element), "Possible leak");
                         }
@@ -129,7 +82,6 @@ public class ThinrDetector extends Detector implements Detector.JavaPsiScanner {
                 }
             }
         }
-
         for (PsiElement psiElement : element.getChildren()) {
             markLeakSuspects(psiElement, lambdaBody, context);
         }
@@ -139,7 +91,6 @@ public class ThinrDetector extends Detector implements Detector.JavaPsiScanner {
         if (element == lambdaBody) {
             return true;
         }
-
         if (element.getParent() != null) {
             if (element.getParent() == lambdaBody) {
                 return true;
@@ -147,8 +98,6 @@ public class ThinrDetector extends Detector implements Detector.JavaPsiScanner {
                 return isParent(lambdaBody, element.getParent());
             }
         }
-
         return false;
     }
-
 }
